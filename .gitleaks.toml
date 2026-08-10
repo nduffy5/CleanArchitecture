@@ -1,0 +1,27 @@
+# .gitleaks.toml
+# Gitleaks configuration for CleanArchitecture repository.
+# This file suppresses known false positives from test fixture strings
+# and seeded development data so that the secret-scan CI gate does not
+# block legitimate commits.
+
+title = "CleanArchitecture gitleaks config"
+
+[allowlist]
+  description = "Allowlist for test fixtures and seeded development credentials"
+
+  # Suppress the well-known seeded administrator password used only in
+  # development/test fixtures.  This value is intentional and is never
+  # used in production environments.
+  regexes = [
+    '''Administrator1!''',
+  ]
+
+  # Paths that contain test fixture or seeded data – false positives are
+  # expected here and should not block CI.
+  paths = [
+    '''tests/Web\.AcceptanceTests/StepDefinitions/LoginStepDefinitions\.cs''',
+    '''tests/Web\.AcceptanceTests/StepDefinitions/WeatherStepDefinitions\.cs''',
+    '''src/Infrastructure/Data/ApplicationDbContextInitialiser\.cs''',
+    '''src/Web/Web\.http''',
+    '''src/Web/Web-webapi\.http''',
+  ]
