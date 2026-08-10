@@ -1,0 +1,21 @@
+# Build output directories – excluded to keep the build context lean
+**/obj
+**/bin
+
+# Node.js dependencies
+**/node_modules
+
+# Git metadata
+**/.git
+
+# IDE / editor artefacts
+**/.vs
+**/.idea
+**/.vscode
+
+# Test results and coverage reports
+**/TestResults
+**/coverage
+
+# Artifacts directory produced by the .NET build
+artifacts/
