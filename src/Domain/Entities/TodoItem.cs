@@ -1,4 +1,4 @@
-﻿namespace CleanArchitecture.Domain.Entities;
+namespace CleanArchitecture.Domain.Entities;
 
 public class TodoItem : BaseAuditableEntity
 {
@@ -24,6 +24,4 @@ public class TodoItem : BaseAuditableEntity
             _done = value;
         }
     }
-
-    public TodoList List { get; set; } = null!;
 }

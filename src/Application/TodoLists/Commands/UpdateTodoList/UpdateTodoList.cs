@@ -1,5 +1,4 @@
 using CleanArchitecture.Application.Common.Interfaces;
-using CleanArchitecture.Domain.ValueObjects;
 
 namespace CleanArchitecture.Application.TodoLists.Commands.UpdateTodoList;
 
@@ -14,27 +13,15 @@ public record UpdateTodoListCommand : IRequest
 
 public class UpdateTodoListCommandHandler : IRequestHandler<UpdateTodoListCommand>
 {
-    private readonly IApplicationDbContext _context;
+    private readonly ITodoListService _todoListService;
 
-    public UpdateTodoListCommandHandler(IApplicationDbContext context)
+    public UpdateTodoListCommandHandler(ITodoListService todoListService)
     {
-        _context = context;
+        _todoListService = todoListService;
     }
 
     public async Task Handle(UpdateTodoListCommand request, CancellationToken cancellationToken)
     {
-        var entity = await _context.TodoLists
-            .FindAsync([request.Id], cancellationToken);
-
-        Guard.Against.NotFound(request.Id, entity);
-
-        entity.Title = request.Title;
-
-        if (request.Colour is not null)
-        {
-            entity.Colour = Colour.From(request.Colour);
-        }
-
-        await _context.SaveChangesAsync(cancellationToken);
+        await _todoListService.UpdateAsync(request.Id, request.Title, request.Colour, cancellationToken);
     }
 }
