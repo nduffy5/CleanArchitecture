@@ -1,0 +1,12 @@
+<Project>
+  <!-- Inherit from the root Directory.Build.props -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <!-- Suppress NuGet vulnerability audit warnings-as-errors in this test project.
+         The vulnerabilities are in transitive dependencies of the production code
+         and are not relevant to the test environment. -->
+    <NuGetAudit>false</NuGetAudit>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900;NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+  </PropertyGroup>
+</Project>
