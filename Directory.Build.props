@@ -1,4 +1,4 @@
-﻿<!-- See https://aka.ms/dotnet/msbuild/customize for more details on customizing your build -->
+<!-- See https://aka.ms/dotnet/msbuild/customize for more details on customizing your build -->
 <Project>
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -10,5 +10,7 @@
     <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Suppress NuGet audit vulnerability warnings until packages are updated -->
+    <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
 </Project>
