@@ -10,6 +10,8 @@ public class CreateTodoItemTests : TestBase
     [Test]
     public async Task ShouldRequireMinimumFields()
     {
+        await TestApp.RunAsDefaultUserAsync();
+
         var command = new CreateTodoItemCommand();
 
         await Should.ThrowAsync<ValidationException>(() => TestApp.SendAsync(command));
@@ -42,5 +44,15 @@ public class CreateTodoItemTests : TestBase
         item.Created.ShouldBe(DateTime.Now, TimeSpan.FromMilliseconds(10000));
         item.LastModifiedBy.ShouldBe(userId);
         item.LastModified.ShouldBe(DateTime.Now, TimeSpan.FromMilliseconds(10000));
+    }
+
+    [Test]
+    public async Task ShouldDenyAnonymousUser()
+    {
+        var command = new CreateTodoItemCommand { ListId = 1, Title = "Tasks" };
+
+        var action = () => TestApp.SendAsync(command);
+
+        await Should.ThrowAsync<UnauthorizedAccessException>(action);
     }
 }

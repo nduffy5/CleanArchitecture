@@ -10,6 +10,8 @@ public class UpdateTodoItemTests : TestBase
     [Test]
     public async Task ShouldRequireValidTodoItemId()
     {
+        await TestApp.RunAsDefaultUserAsync();
+
         var command = new UpdateTodoItemCommand { Id = 99, Title = "New Title" };
         await Should.ThrowAsync<NotFoundException>(() => TestApp.SendAsync(command));
     }
@@ -45,5 +47,15 @@ public class UpdateTodoItemTests : TestBase
         item.LastModifiedBy.ShouldNotBeNull();
         item.LastModifiedBy.ShouldBe(userId);
         item.LastModified.ShouldBe(DateTime.Now, TimeSpan.FromMilliseconds(10000));
+    }
+
+    [Test]
+    public async Task ShouldDenyAnonymousUser()
+    {
+        var command = new UpdateTodoItemCommand { Id = 1, Title = "Updated Title" };
+
+        var action = () => TestApp.SendAsync(command);
+
+        await Should.ThrowAsync<UnauthorizedAccessException>(action);
     }
 }

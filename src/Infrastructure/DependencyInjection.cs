@@ -1,4 +1,4 @@
-﻿using CleanArchitecture.Application.Common.Interfaces;
+using CleanArchitecture.Application.Common.Interfaces;
 using CleanArchitecture.Infrastructure.Data;
 using CleanArchitecture.Infrastructure.Data.Interceptors;
 using CleanArchitecture.Infrastructure.Identity;
@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
@@ -41,7 +42,15 @@ public static class DependencyInjection
 
         builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
 
-        builder.Services.AddScoped<ApplicationDbContextInitialiser>();
+        var environmentName = builder.Environment.EnvironmentName;
+        builder.Services.AddScoped<ApplicationDbContextInitialiser>(sp =>
+            new ApplicationDbContextInitialiser(
+                sp.GetRequiredService<ILogger<ApplicationDbContextInitialiser>>(),
+                sp.GetRequiredService<ApplicationDbContext>(),
+                sp.GetRequiredService<UserManager<ApplicationUser>>(),
+                sp.GetRequiredService<RoleManager<IdentityRole>>(),
+                sp.GetRequiredService<IConfiguration>(),
+                environmentName));
 
 #if (UseApiOnly)
         builder.Services.AddAuthentication()
