@@ -9,6 +9,8 @@ public class CreateTodoListTests : TestBase
     [Test]
     public async Task ShouldRequireMinimumFields()
     {
+        await TestApp.RunAsDefaultUserAsync();
+
         var command = new CreateTodoListCommand();
         await Should.ThrowAsync<ValidationException>(() => TestApp.SendAsync(command));
     }
@@ -16,6 +18,8 @@ public class CreateTodoListTests : TestBase
     [Test]
     public async Task ShouldRequireUniqueTitle()
     {
+        await TestApp.RunAsDefaultUserAsync();
+
         await TestApp.SendAsync(new CreateTodoListCommand
         {
             Title = "Shopping"
@@ -47,5 +51,15 @@ public class CreateTodoListTests : TestBase
         list!.Title.ShouldBe(command.Title);
         list.CreatedBy.ShouldBe(userId);
         list.Created.ShouldBe(DateTime.Now, TimeSpan.FromMilliseconds(10000));
+    }
+
+    [Test]
+    public async Task ShouldDenyAnonymousUser()
+    {
+        var command = new CreateTodoListCommand { Title = "Tasks" };
+
+        var action = () => TestApp.SendAsync(command);
+
+        await Should.ThrowAsync<UnauthorizedAccessException>(action);
     }
 }

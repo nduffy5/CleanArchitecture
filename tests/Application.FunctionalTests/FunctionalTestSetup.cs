@@ -7,8 +7,8 @@ public class FunctionalTestSetup
 {
     internal static IServiceScopeFactory ScopeFactory { get; private set; } = null!;
     internal static DatabaseResetter? DbResetter { get; private set; }
+    internal static WebApiFactory? Factory { get; private set; }
 
-    private static WebApiFactory? _factory;
     private static DistributedApplication? _app;
 
     [OneTimeSetUp]
@@ -40,8 +40,8 @@ public class FunctionalTestSetup
 
         var connectionString = (await _app.GetConnectionStringAsync(Services.Database))!;
 
-        _factory = new WebApiFactory(connectionString);
-        ScopeFactory = _factory.Services.GetRequiredService<IServiceScopeFactory>();
+        Factory = new WebApiFactory(connectionString);
+        ScopeFactory = Factory.Services.GetRequiredService<IServiceScopeFactory>();
         DbResetter = await DatabaseResetter.CreateAsync(connectionString);
     }
 
@@ -50,6 +50,6 @@ public class FunctionalTestSetup
     {
         if (DbResetter is not null) await DbResetter.DisposeAsync();
         if (_app is not null) await _app.DisposeAsync();
-        if (_factory is not null) await _factory.DisposeAsync();
+        if (Factory is not null) await Factory.DisposeAsync();
     }
 }

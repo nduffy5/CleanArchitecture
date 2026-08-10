@@ -1,8 +1,10 @@
 ﻿using CleanArchitecture.Application.Common.Interfaces;
+using CleanArchitecture.Application.Common.Security;
 using CleanArchitecture.Domain.Entities;
 
 namespace CleanArchitecture.Application.TodoItems.Commands.CreateTodoItem;
 
+[Authorize]
 public record CreateTodoItemCommand : IRequest<int>
 {
     public int ListId { get; init; }

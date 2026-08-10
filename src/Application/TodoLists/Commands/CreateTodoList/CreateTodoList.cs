@@ -1,9 +1,11 @@
 ﻿using CleanArchitecture.Application.Common.Interfaces;
+using CleanArchitecture.Application.Common.Security;
 using CleanArchitecture.Domain.Entities;
 using CleanArchitecture.Domain.ValueObjects;
 
 namespace CleanArchitecture.Application.TodoLists.Commands.CreateTodoList;
 
+[Authorize]
 public record CreateTodoListCommand : IRequest<int>
 {
     public string? Title { get; init; }
