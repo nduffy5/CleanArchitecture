@@ -1,8 +1,10 @@
 ﻿using CleanArchitecture.Application.Common.Interfaces;
+using CleanArchitecture.Application.Common.Security;
 using CleanArchitecture.Domain.Enums;
 
 namespace CleanArchitecture.Application.TodoItems.Commands.UpdateTodoItemDetail;
 
+[Authorize]
 public record UpdateTodoItemDetailCommand : IRequest
 {
     public int Id { get; init; }
