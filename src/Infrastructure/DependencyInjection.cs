@@ -1,6 +1,7 @@
 ﻿using CleanArchitecture.Application.Common.Interfaces;
 using CleanArchitecture.Infrastructure.Data;
 using CleanArchitecture.Infrastructure.Data.Interceptors;
+using CleanArchitecture.Infrastructure.ExternalServices;
 using CleanArchitecture.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -75,5 +76,13 @@ public static class DependencyInjection
 
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddTransient<IIdentityService, IdentityService>();
+
+        // Register IHttpContextAccessor so TodoListServiceClient can forward bearer tokens
+        builder.Services.AddHttpContextAccessor();
+
+        // Register TodoListServiceClient as a typed HttpClient with Polly retry policy
+        builder.Services
+            .AddHttpClient<ITodoListServiceClient, TodoListServiceClient>()
+            .AddStandardResilienceHandler();
     }
 }
