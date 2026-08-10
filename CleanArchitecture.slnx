@@ -14,6 +14,7 @@
     <Project Path="src/Domain/Domain.csproj" />
     <Project Path="src/Infrastructure/Infrastructure.csproj" />
     <Project Path="src/Shared/Shared.csproj" />
+    <Project Path="src/TodoListService/TodoListService.csproj" />
     <Project Path="src/Web/Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
