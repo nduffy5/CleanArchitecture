@@ -1,5 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/launchsettings.json",
+  "_comment": "WARNING: ASPIRE_ALLOW_UNSECURED_TRANSPORT=true is set in the 'http' profile for local development ONLY. This flag disables TLS verification and must NEVER be used in staging, production, or any non-development environment. The 'https' profile is the recommended default for all development.",
   "profiles": {
     "https": {
       "commandName": "Project",

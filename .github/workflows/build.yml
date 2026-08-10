@@ -37,6 +37,19 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-nuget-
 
+    - name: Check for ASPIRE_ALLOW_UNSECURED_TRANSPORT outside development config
+      run: |
+        # ASPIRE_ALLOW_UNSECURED_TRANSPORT=true must only appear in launchSettings.json (Properties/).
+        # If it appears in any other .json, .yaml, or .yml file under src/, it is a security risk.
+        if grep -r 'ASPIRE_ALLOW_UNSECURED_TRANSPORT=true' src/ \
+            --include='*.json' --include='*.yaml' --include='*.yml' \
+            --exclude-dir=Properties; then
+          echo "ERROR: ASPIRE_ALLOW_UNSECURED_TRANSPORT=true found outside Properties/launchSettings.json."
+          echo "This flag is for LOCAL DEVELOPMENT ONLY and must never appear in non-development configuration files."
+          exit 1
+        fi
+        echo "OK: ASPIRE_ALLOW_UNSECURED_TRANSPORT=true not found outside Properties/ directory."
+
     #if (!UseApiOnly)
     - name: Install Node & cache npm packages
       uses: actions/setup-node@v6
