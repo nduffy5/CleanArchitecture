@@ -2,29 +2,26 @@ using CleanArchitecture.Shared;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-builder.AddAzureContainerAppEnvironment("aca-env");
+var monolithDb = builder
+    .AddPostgres(Services.DatabaseServer)
+    .WithLifetime(ContainerLifetime.Persistent)
+    .AddDatabase(Services.Database);
 
-#if (UsePostgreSQL)
-var databaseServer = builder
-    .AddAzurePostgresFlexibleServer(Services.DatabaseServer)
-    .WithPasswordAuthentication()
-    .RunAsContainer(container => 
-        container.WithLifetime(ContainerLifetime.Persistent))
-    .AddDatabase(Services.Database);
-#elif (UseSqlServer)
-var databaseServer = builder
-    .AddAzureSqlServer(Services.DatabaseServer)
-    .RunAsContainer(container => 
-        container.WithLifetime(ContainerLifetime.Persistent))
-    .AddDatabase(Services.Database);
-#else
-var databaseServer = builder
-    .AddSqlite(Services.Database);
-#endif
+var todoListDb = builder
+    .AddPostgres("todolist-db")
+    .WithLifetime(ContainerLifetime.Persistent)
+    .AddDatabase("todolist-db");
+
+var todoListService = builder
+    .AddProject<Projects.TodoListService>("todolist-service")
+    .WithReference(todoListDb)
+    .WaitFor(todoListDb);
 
 var web = builder.AddProject<Projects.Web>(Services.WebApi)
-    .WithReference(databaseServer)
-    .WaitFor(databaseServer)
+    .WithReference(monolithDb)
+    .WaitFor(monolithDb)
+    .WithReference(todoListService)
+    .WaitFor(todoListService)
     .WithExternalHttpEndpoints()
     .WithAspNetCoreEnvironment()
     .WithUrlForEndpoint("http", url =>
