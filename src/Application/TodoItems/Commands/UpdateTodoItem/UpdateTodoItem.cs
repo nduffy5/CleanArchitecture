@@ -1,4 +1,6 @@
-﻿using CleanArchitecture.Application.Common.Interfaces;
+using CleanArchitecture.Application.Common.Exceptions;
+using CleanArchitecture.Application.Common.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace CleanArchitecture.Application.TodoItems.Commands.UpdateTodoItem;
 
@@ -14,18 +16,23 @@ public record UpdateTodoItemCommand : IRequest
 public class UpdateTodoItemCommandHandler : IRequestHandler<UpdateTodoItemCommand>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
-    public UpdateTodoItemCommandHandler(IApplicationDbContext context)
+    public UpdateTodoItemCommandHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     public async Task Handle(UpdateTodoItemCommand request, CancellationToken cancellationToken)
     {
         var entity = await _context.TodoItems
-            .FindAsync([request.Id], cancellationToken);
+            .FirstOrDefaultAsync(x => x.Id == request.Id && x.CreatedBy == _user.Id, cancellationToken);
 
-        Guard.Against.NotFound(request.Id, entity);
+        if (entity is null)
+        {
+            throw new ForbiddenAccessException();
+        }
 
         entity.Title = request.Title;
         entity.Done = request.Done;
