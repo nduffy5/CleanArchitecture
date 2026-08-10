@@ -1,9 +1,10 @@
-﻿using CleanArchitecture.Domain.Constants;
+using CleanArchitecture.Domain.Constants;
 using CleanArchitecture.Domain.Entities;
 using CleanArchitecture.Domain.ValueObjects;
 using CleanArchitecture.Infrastructure.Identity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -24,17 +25,29 @@ public static class InitialiserExtensions
 
 public class ApplicationDbContextInitialiser
 {
+    private const string DefaultSeedPassword = "Administrator1!";
+
     private readonly ILogger<ApplicationDbContextInitialiser> _logger;
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<IdentityRole> _roleManager;
+    private readonly IConfiguration _configuration;
+    private readonly string _environment;
 
-    public ApplicationDbContextInitialiser(ILogger<ApplicationDbContextInitialiser> logger, ApplicationDbContext context, UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
+    public ApplicationDbContextInitialiser(
+        ILogger<ApplicationDbContextInitialiser> logger,
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager,
+        RoleManager<IdentityRole> roleManager,
+        IConfiguration configuration,
+        string environment)
     {
         _logger = logger;
         _context = context;
         _userManager = userManager;
         _roleManager = roleManager;
+        _configuration = configuration;
+        _environment = environment;
     }
 
     public async Task InitialiseAsync()
@@ -67,6 +80,20 @@ public class ApplicationDbContextInitialiser
 
     public async Task TrySeedAsync()
     {
+        var adminPassword = _configuration["Seed:AdminPassword"]
+            ?? throw new InvalidOperationException(
+                "The seed admin password is not configured. " +
+                "Set the 'Seed:AdminPassword' configuration key (e.g. via the 'Seed__AdminPassword' environment variable).");
+
+        if (adminPassword == DefaultSeedPassword &&
+            !string.Equals(_environment, "Development", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                $"The default seed password ('{DefaultSeedPassword}') must not be used outside the Development environment. " +
+                "Set a strong password via the 'Seed:AdminPassword' configuration key " +
+                "(e.g. the 'Seed__AdminPassword' environment variable).");
+        }
+
         // Default roles
         var administratorRole = new IdentityRole(Roles.Administrator);
 
@@ -80,10 +107,10 @@ public class ApplicationDbContextInitialiser
 
         if (_userManager.Users.All(u => u.UserName != administrator.UserName))
         {
-            await _userManager.CreateAsync(administrator, "Administrator1!");
+            await _userManager.CreateAsync(administrator, adminPassword);
             if (!string.IsNullOrWhiteSpace(administratorRole.Name))
             {
-                await _userManager.AddToRolesAsync(administrator, new [] { administratorRole.Name });
+                await _userManager.AddToRolesAsync(administrator, new[] { administratorRole.Name });
             }
         }
 
